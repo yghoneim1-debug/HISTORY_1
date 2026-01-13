@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة سهيلة التعليمية - التاريخ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap');
+        
+        body {
+            font-family: 'Tajawal', sans-serif;
+            transition: all 0.5s ease;
+        }
+
+        .dark-mode {
+            background-color: #020617;
+            color: #f8fafc;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #db2777; border-radius: 10px; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .glass-header {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .animate-slide { animation: slideIn 0.4s ease forwards; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 pb-24 md:pb-0">
+
+    <!-- نظام الإشعارات -->
+    <div id="notification-container" class="fixed top-20 left-4 md:right-4 md:left-auto z-[100] space-y-2"></div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-50 glass-header border-b border-pink-100 bg-white/80 p-4" id="main-header">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <div class="p-2.5 bg-pink-600 rounded-xl text-white shadow-lg shadow-pink-200">
+                    <i class="fas fa-rocket"></i>
+                </div>
+                <div>
+                    <h1 class="font-black text-xl tracking-tighter">منصة سهيلة التعليمية</h1>
+                    <p class="text-[10px] text-pink-500 font-bold uppercase tracking-widest">تحديث: 33 سؤالاً (HTML)</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="toggleSound()" class="p-3 rounded-xl hover:bg-pink-50 transition-colors" id="sound-btn">
+                    <i class="fas fa-volume-up text-pink-600"></i>
+                </button>
+                <button onclick="toggleDarkMode()" class="p-3 rounded-xl hover:bg-pink-50 transition-colors" id="theme-btn">
+                    <i class="fas fa-moon text-slate-600"></i>
+                </button>
+                <button onclick="switchTab('settings')" class="p-3 rounded-xl hover:bg-pink-50 text-slate-500">
+                    <i class="fas fa-cog"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex flex-col md:flex-row max-w-7xl mx-auto">
+        
+        <!-- Sidebar -->
+        <aside class="w-64 p-8 hidden md:block">
+            <nav class="space-y-3">
+                <button onclick="switchTab('explanation')" class="nav-btn w-full flex items-center justify-between p-4 rounded-[1.5rem] transition-all font-bold group active bg-pink-600 text-white shadow-xl shadow-pink-100" data-tab="explanation">
+                    <div class="flex items-center gap-3"><i class="fas fa-book-open"></i> <span class="text-sm">مركز التعلم</span></div>
+                </button>
+                <button onclick="switchTab('quiz')" class="nav-btn w-full flex items-center justify-between p-4 rounded-[1.5rem] transition-all font-bold group text-slate-500 hover:bg-pink-50" data-tab="quiz">
+                    <div class="flex items-center gap-3"><i class="fas fa-pen-nib"></i> <span class="text-sm">ماراثون الـ 33</span></div>
+                </button>
+                <button onclick="switchTab('review')" class="nav-btn w-full flex items-center justify-between p-4 rounded-[1.5rem] transition-all font-bold group text-slate-500 hover:bg-pink-50" data-tab="review">
+                    <div class="flex items-center gap-3"><i class="fas fa-chart-line"></i> <span class="text-sm">التحليلات</span></div>
+                </button>
+            </nav>
+
+            <div class="mt-12 p-8 bg-slate-900 rounded-[2.5rem] text-white relative overflow-hidden shadow-2xl">
+                <div class="relative z-10">
+                    <p class="text-[10px] uppercase font-black tracking-widest text-pink-500 mb-2">رتبتي</p>
+                    <h4 id="badge-text" class="text-xl font-black mb-1">مبتدئة</h4>
+                    <p id="score-text" class="text-[10px] text-slate-400 mb-6">النقاط: 0</p>
+                    <div class="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                        <div id="progress-bar-side" class="bg-gradient-to-r from-pink-600 to-indigo-500 h-full transition-all duration-1000" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-4 md:p-12">
+            
+            <!-- Explanation Tab -->
+            <div id="explanation" class="tab-content active animate-slide">
+                <h2 class="text-5xl font-black mb-8">مراجعة سريعة</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-10 rounded-[3rem] border border-transparent shadow-sm">
+                        <div class="p-4 bg-pink-50 w-fit rounded-2xl text-pink-600 mb-6"><i class="fas fa-history fa-2x"></i></div>
+                        <h3 class="text-2xl font-black mb-4">ما هي الحضارة؟</h3>
+                        <p class="text-slate-500 leading-relaxed italic">"هي ثمرة أي مجهود يقوم به الإنسان نتيجة تفاعله مع البيئة لتحسين ظروف حياته مادياً ومعنوياً."</p>
+                    </div>
+                    <div class="bg-white p-10 rounded-[3rem] border border-transparent shadow-sm">
+                        <div class="p-4 bg-pink-50 w-fit rounded-2xl text-pink-600 mb-6"><i class="fas fa-bullseye fa-2x"></i></div>
+                        <h3 class="text-2xl font-black mb-4">أهمية التاريخ</h3>
+                        <ul class="space-y-2 text-slate-500 font-bold">
+                            <li><i class="fas fa-check-circle text-green-500"></i> استخلاص العبر</li>
+                            <li><i class="fas fa-check-circle text-green-500"></i> إبراز القدوة الصالحة</li>
+                            <li><i class="fas fa-check-circle text-green-500"></i> تنمية الشعور بالمسؤولية</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Tab -->
+            <div id="quiz" class="tab-content animate-slide">
+                <div id="quiz-start-screen" class="bg-white rounded-[3.5rem] p-10 md:p-14 text-center shadow-2xl border border-pink-50">
+                    <div class="inline-flex p-8 rounded-[2.5rem] bg-pink-50 text-pink-600 mb-10"><i class="fas fa-bolt fa-4x"></i></div>
+                    <h2 class="text-4xl font-black mb-4">ماراثون الـ 33 سؤالاً</h2>
+                    <p class="text-slate-500 mb-12">أكبر اختبار شامل لمنهج التاريخ. هل أنتِ مستعدة يا سهيلة؟</p>
+                    <button onclick="startQuiz()" class="w-full py-6 bg-pink-600 text-white rounded-3xl font-black text-2xl hover:bg-pink-700 shadow-xl shadow-pink-100">انطلاق التحدي</button>
+                </div>
+
+                <div id="quiz-game-screen" class="hidden bg-white rounded-[3.5rem] p-6 md:p-10 shadow-2xl relative">
+                    <div class="flex justify-between items-center mb-10">
+                        <div class="flex items-center gap-4">
+                            <span id="question-counter" class="px-4 py-1.5 bg-pink-600 text-white rounded-xl font-black text-sm">1 / 33</span>
+                        </div>
+                        <div id="timer-display" class="flex items-center gap-2 font-black text-xl text-pink-600">
+                            <i class="fas fa-clock"></i> <span id="time-left">20:00</span>
+                        </div>
+                    </div>
+                    <h3 id="question-text" class="text-2xl md:text-3xl font-black mb-12 leading-relaxed min-h-[100px]"></h3>
+                    <div id="options-container" class="grid grid-cols-1 gap-4"></div>
+                </div>
+
+                <div id="quiz-results-screen" class="hidden bg-white rounded-[3.5rem] p-12 text-center shadow-2xl">
+                    <div class="p-8 bg-yellow-100 text-yellow-600 rounded-full w-fit mx-auto mb-8"><i class="fas fa-trophy fa-5x"></i></div>
+                    <h2 class="text-4xl font-black mb-2">النتيجة النهائية</h2>
+                    <div id="final-percentage" class="text-7xl font-black text-pink-600 my-8">0%</div>
+                    <p id="final-stats" class="text-xl font-bold mb-12 italic"></p>
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <button onclick="startQuiz()" class="flex-1 py-5 bg-slate-900 text-white rounded-2xl font-black">إعادة المحاولة</button>
+                        <button onclick="switchTab('review')" class="flex-1 py-5 bg-pink-600 text-white rounded-2xl font-black">مراجعة الإجابات</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Review Tab -->
+            <div id="review" class="tab-content animate-slide">
+                <div class="bg-white p-10 rounded-[3.5rem] shadow-sm">
+                    <h3 class="text-3xl font-black mb-8">مراجعة ماراثون الـ 33</h3>
+                    <div id="review-list" class="space-y-4 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar text-center text-slate-300">
+                        ابدئي الاختبار أولاً لمشاهدة التحليلات
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settings" class="tab-content animate-slide">
+                <h2 class="text-4xl font-black mb-8">الإعدادات</h2>
+                <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100">
+                    <div class="space-y-8">
+                        <div class="flex justify-between items-center">
+                            <div><p class="font-black text-lg">الوضع الليلي</p></div>
+                            <button onclick="toggleDarkMode()" class="w-14 h-8 bg-slate-200 rounded-full relative transition-all" id="dark-toggle">
+                                <div class="absolute top-1 right-1 w-6 h-6 bg-white rounded-full transition-all" id="dark-toggle-circle"></div>
+                            </button>
+                        </div>
+                        <div class="pt-6 border-t flex items-center gap-4">
+                            <div class="w-12 h-12 bg-pink-100 rounded-2xl flex items-center justify-center text-pink-600"><i class="fas fa-user"></i></div>
+                            <div>
+                                <p class="font-black">سهيلة - مستخدمة متميزة</p>
+                                <p class="text-xs text-slate-400">suhaila_pro_html</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Mobile Navigation -->
+    <footer class="md:hidden fixed bottom-6 left-6 right-6 h-16 bg-slate-900/90 backdrop-blur-2xl rounded-3xl border border-white/10 p-2 flex justify-around items-center z-[90]">
+        <button onclick="switchTab('explanation')" class="mob-nav-btn text-pink-600" data-tab="explanation"><i class="fas fa-book-open text-xl"></i></button>
+        <button onclick="switchTab('quiz')" class="mob-nav-btn text-slate-400" data-tab="quiz"><i class="fas fa-pen-nib text-xl"></i></button>
+        <button onclick="switchTab('review')" class="mob-nav-btn text-slate-400" data-tab="review"><i class="fas fa-chart-line text-xl"></i></button>
+        <button onclick="switchTab('settings')" class="mob-nav-btn text-slate-400" data-tab="settings"><i class="fas fa-cog text-xl"></i></button>
+    </footer>
+
+    <script>
+        // قاعدة بيانات الأسئلة (33 سؤالاً)
+        const questions = [
+            { q: "التاريخ هو علم يعتمد فقط على الأساطير والحكايات.", type: "tf", a: false },
+            { q: "ما هو المحرك الأساسي لأحداث التاريخ؟", type: "mc", opt: ["المال", "المناخ", "نشاط الإنسان", "الحروب"], a: "نشاط الإنسان" },
+            { q: "تعتبر النقوش والبرديات من المصادر الأولية.", type: "tf", a: true },
+            { q: "المعادلة الأساسية للحضارة هي: إنسان + بيئة + زمن.", type: "tf", a: true },
+            { q: "دراسة التاريخ تساعدنا بشكل أساسي في التخطيط لـ:", type: "mc", opt: ["الماضي", "المستقبل", "الفضاء", "الخيال"], a: "المستقبل" },
+            { q: "يُعرف هيرودوت بأنه (أبو التاريخ).", type: "tf", a: true },
+            { q: "تعتبر المسكوكات نوعاً من المصادر الثانوية.", type: "tf", a: false },
+            { q: "أي مما يلي يُعد مصدراً ثانوياً؟", type: "mc", opt: ["الأهرامات", "البرديات", "الأبحاث الحديثة", "التماثيل"], a: "الأبحاث الحديثة" },
+            { q: "يساعدنا التاريخ في تجنب أخطاء الماضي.", type: "tf", a: true },
+            { q: "تبدأ العصور التاريخية بمعرفة الإنسان لـ:", type: "mc", opt: ["النار", "الزراعة", "الكتابة", "الرعي"], a: "الكتابة" },
+            { q: "الحضارة هي ثمرة أي مجهود يقوم به الإنسان نتيجة تفاعله مع البيئة.", type: "tf", a: true },
+            { q: "أول من اهتم بكتابة التاريخ عند العرب هم المحدثون.", type: "tf", a: true },
+            { q: "الآثار هي المصدر الأساسي لدراسة الحضارات.", type: "tf", a: true },
+            { q: "الإلياذة والأوديسة تعتبر من المصادر الأولية.", type: "tf", a: false },
+            { q: "مفهوم 'الاستمرارية' في التاريخ يعني ثبات الأحداث وعدم تغيرها.", type: "tf", a: false },
+            { q: "من غايات دراسة التاريخ استخلاص العبر من تاريخ الأمم السابقة.", type: "tf", a: true },
+            { q: "البردية الوحيدة التي وصلت من مصر القديمة هي بردية إيبرس في الطب.", type: "tf", a: true },
+            { q: "عصور ما قبل التاريخ تبدأ منذ اختراع الكتابة.", type: "tf", a: false },
+            { q: "تسقط الإمبراطورية الرومانية الغربية في العصور:", type: "mc", opt: ["القديمة", "الوسطى", "الحديثة", "المعاصرة"], a: "الوسطى" },
+            { q: "بدأت النهضة الأوروبية في العصور الحديثة.", type: "tf", a: true },
+            { q: "العصور المعاصرة شهدت هبوط الإنسان على سطح القمر.", type: "tf", a: true },
+            { q: "دراسة التاريخ تهدف إلى الابتعاد عن التعصب.", type: "tf", a: true },
+            { q: "النقوش الغائرة مثل حجر باليرمو تحتوي أسماء من حكموا مصر.", type: "tf", a: true },
+            { q: "الأساطير مثل قصة إيزيس وأوزوريس تعد مصدراً تاريخياً صادقاً 100%.", type: "tf", a: false },
+            { q: "كتاب (وصف مصر) يعتبر من المراجع الثانوية.", type: "tf", a: true },
+            { q: "العنصر الأساسي في قيام الحضارة هو الموقع الجغرافي فقط.", type: "tf", a: false },
+            { q: "من مميزات العصور الوسطى انتشار الإقطاع في أوروبا.", type: "tf", a: true },
+            { q: "تم فتح القسطنطينية على يد السلطان محمد الفاتح عام 1453م.", type: "tf", a: true },
+            { q: "الحرب العالمية الأولى حدثت في العصور الحديثة.", type: "tf", a: false },
+            { q: "الاستعمار الأوروبي من ملامح العصور الحديثة.", type: "tf", a: true },
+            { q: "ثورة المعلومات والاتصالات من سمات التاريخ المعاصر.", type: "tf", a: true },
+            { q: "النقوش البارزة مثل صلاية الملك نعرمر تسجل انتصاراته.", type: "tf", a: true },
+            { q: "العلاقة بين الإنسان والبيئة علاقة تأثير متبادل.", type: "tf", a: true }
+        ];
+
+        let currentQuestionIdx = 0;
+        let score = 0;
+        let timer;
+        let timeLeft = 1200;
+        let isDarkMode = false;
+        let isSoundEnabled = true;
+        let userAnswers = [];
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            
+            // تحديث أزرار التنقل
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if(btn.dataset.tab === tabId) {
+                    btn.classList.add('bg-pink-600', 'text-white', 'shadow-xl');
+                    btn.classList.remove('text-slate-500', 'hover:bg-pink-50');
+                } else {
+                    btn.classList.remove('bg-pink-600', 'text-white', 'shadow-xl');
+                    btn.classList.add('text-slate-500', 'hover:bg-pink-50');
+                }
+            });
+            
+            document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+                btn.classList.toggle('text-pink-600', btn.dataset.tab === tabId);
+                btn.classList.toggle('text-slate-400', btn.dataset.tab !== tabId);
+            });
+
+            if(tabId !== 'quiz') resetQuizUI();
+            playSound('click');
+        }
+
+        function toggleDarkMode() {
+            isDarkMode = !isDarkMode;
+            document.body.classList.toggle('dark-mode', isDarkMode);
+            const header = document.getElementById('main-header');
+            const themeBtnIcon = document.querySelector('#theme-btn i');
+            const toggleCircle = document.getElementById('dark-toggle-circle');
+            const toggleBg = document.getElementById('dark-toggle');
+
+            if(isDarkMode) {
+                header.classList.replace('bg-white/80', 'bg-slate-950/80');
+                header.classList.replace('border-pink-100', 'border-slate-800');
+                themeBtnIcon.className = 'fas fa-sun text-yellow-400';
+                toggleCircle.style.right = 'auto';
+                toggleCircle.style.left = '4px';
+                toggleBg.classList.replace('bg-slate-200', 'bg-pink-600');
+                document.querySelectorAll('.bg-white').forEach(el => el.classList.replace('bg-white', 'bg-slate-900'));
+            } else {
+                header.classList.replace('bg-slate-950/80', 'bg-white/80');
+                header.classList.replace('border-slate-800', 'border-pink-100');
+                themeBtnIcon.className = 'fas fa-moon text-slate-600';
+                toggleCircle.style.left = 'auto';
+                toggleCircle.style.right = '4px';
+                toggleBg.classList.replace('bg-pink-600', 'bg-slate-200');
+                document.querySelectorAll('.bg-slate-900').forEach(el => el.classList.replace('bg-slate-900', 'bg-white'));
+            }
+            playSound('click');
+        }
+
+        function toggleSound() {
+            isSoundEnabled = !isSoundEnabled;
+            const icon = document.querySelector('#sound-btn i');
+            icon.className = isSoundEnabled ? 'fas fa-volume-up text-pink-600' : 'fas fa-volume-mute text-slate-400';
+            playSound('click');
+        }
+
+        function playSound(type) {
+            if (!isSoundEnabled) return;
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            if (type === 'correct') { osc.frequency.setValueAtTime(523, audioCtx.currentTime); gain.gain.setValueAtTime(0.1, audioCtx.currentTime); }
+            else if (type === 'wrong') { osc.frequency.setValueAtTime(220, audioCtx.currentTime); gain.gain.setValueAtTime(0.1, audioCtx.currentTime); }
+            else { osc.frequency.setValueAtTime(440, audioCtx.currentTime); gain.gain.setValueAtTime(0.05, audioCtx.currentTime); }
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        function notify(msg) {
+            const container = document.getElementById('notification-container');
+            const div = document.createElement('div');
+            div.className = "bg-white dark:bg-slate-800 px-6 py-3 rounded-2xl shadow-2xl border border-pink-100 animate-slide text-sm font-bold flex items-center gap-2";
+            div.innerHTML = `<div class="w-2 h-2 rounded-full bg-pink-600"></div> ${msg}`;
+            container.appendChild(div);
+            setTimeout(() => div.remove(), 3000);
+        }
+
+        function startQuiz() {
+            currentQuestionIdx = 0;
+            score = 0;
+            timeLeft = 1200;
+            userAnswers = [];
+            document.getElementById('quiz-start-screen').classList.add('hidden');
+            document.getElementById('quiz-results-screen').classList.add('hidden');
+            document.getElementById('quiz-game-screen').classList.remove('hidden');
+            renderQuestion();
+            startTimer();
+            playSound('click');
+        }
+
+        function startTimer() {
+            clearInterval(timer);
+            timer = setInterval(() => {
+                timeLeft--;
+                const mins = Math.floor(timeLeft / 60);
+                const secs = timeLeft % 60;
+                document.getElementById('time-left').innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+                if (timeLeft <= 0) endQuiz();
+            }, 1000);
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestionIdx];
+            document.getElementById('question-counter').innerText = `${currentQuestionIdx + 1} / ${questions.length}`;
+            document.getElementById('question-text').innerText = q.q;
+            
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            
+            if (q.type === 'tf') {
+                container.className = "grid grid-cols-2 gap-4";
+                const btnT = createOptionBtn("صح", true);
+                const btnF = createOptionBtn("خطأ", false);
+                container.appendChild(btnT);
+                container.appendChild(btnF);
+            } else {
+                container.className = "grid grid-cols-1 gap-4";
+                q.opt.forEach(o => container.appendChild(createOptionBtn(o, o)));
+            }
+        }
+
+        function createOptionBtn(text, val) {
+            const btn = document.createElement('button');
+            btn.className = "p-6 text-right bg-slate-50 dark:bg-slate-800 rounded-2xl border-2 border-transparent hover:border-pink-600 hover:bg-white transition-all font-black text-lg";
+            btn.innerText = text;
+            btn.onclick = () => handleAnswer(val);
+            return btn;
+        }
+
+        function handleAnswer(ans) {
+            const q = questions[currentQuestionIdx];
+            const isCorrect = ans === q.a;
+            if (isCorrect) { score++; playSound('correct'); } else { playSound('wrong'); }
+            
+            userAnswers.push({ qIdx: currentQuestionIdx, chosen: ans, correct: isCorrect });
+            
+            if (currentQuestionIdx + 1 < questions.length) {
+                currentQuestionIdx++;
+                renderQuestion();
+            } else {
+                endQuiz();
+            }
+            updateSidebar();
+        }
+
+        function updateSidebar() {
+            const perc = (score / questions.length) * 100;
+            document.getElementById('score-text').innerText = `النقاط: ${score}`;
+            document.getElementById('progress-bar-side').style.width = `${perc}%`;
+            
+            let b = "مبتدئة";
+            if (perc >= 90) b = "عبقرية التاريخ";
+            else if (perc >= 60) b = "باحثة متميزة";
+            document.getElementById('badge-text').innerText = b;
+        }
+
+        function endQuiz() {
+            clearInterval(timer);
+            document.getElementById('quiz-game-screen').classList.add('hidden');
+            document.getElementById('quiz-results-screen').classList.remove('hidden');
+            const perc = Math.round((score / questions.length) * 100);
+            document.getElementById('final-percentage').innerText = `${perc}%`;
+            document.getElementById('final-stats').innerText = `أجبتِ على ${score} من 33 سؤالاً بشكل صحيح يا سهيلة!`;
+            
+            renderReview();
+            notify("انتهى الاختبار! رائعة يا سهيلة.");
+        }
+
+        function renderReview() {
+            const list = document.getElementById('review-list');
+            list.innerHTML = '';
+            list.className = "space-y-4 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar";
+            userAnswers.forEach((ua, i) => {
+                const q = questions[ua.qIdx];
+                const div = document.createElement('div');
+                div.className = `p-6 rounded-2xl border-2 text-right ${ua.correct ? 'bg-green-50/50 border-green-100' : 'bg-red-50/50 border-red-100'}`;
+                div.innerHTML = `
+                    <p class="font-black text-sm mb-2 text-slate-600">سؤال ${i+1}: ${q.q}</p>
+                    <div class="flex gap-4 text-xs font-bold">
+                        <span class="${ua.correct ? 'text-green-600' : 'text-red-600'}">إجابتك: ${ua.chosen === true ? 'صح' : ua.chosen === false ? 'خطأ' : ua.chosen}</span>
+                        ${!ua.correct ? `<span class="text-blue-600">الصواب: ${q.a === true ? 'صح' : q.a === false ? 'خطأ' : q.a}</span>` : ''}
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        function resetQuizUI() {
+            if(!document.getElementById('quiz-game-screen').classList.contains('hidden')) {
+                clearInterval(timer);
+                document.getElementById('quiz-game-screen').classList.add('hidden');
+                document.getElementById('quiz-start-screen').classList.remove('hidden');
+            }
+        }
+
+        // تهيئة التطبيق
+        window.onload = () => {
+            console.log("App Ready");
+        };
+    </script>
+</body>
+</html>
